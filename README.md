@@ -35,6 +35,29 @@ Linux でゲームコントローラの情報を取得する C++ ライブラリ
 各コントローラのボタン・スティック一覧と，各名称に対応する ID は
 [コントローラのボタン・スティック ID 対応表](CONTROLLER_IDS.md) を参照。
 
+## デバイスファイルのパス
+
+`/dev/input/event*` は接続ごとに変わるため，コントローラごとのヘッダでは，
+udev rules が作成するシンボリックリンクの固定パスを `pad::<コントローラ>::Device`
+名前空間内の変数として用意している。udev rules は接続方式やデバイス名を判定し，
+`/dev/evdev_*` にシンボリックリンクを作成する。
+
+| コントローラ | ヘッダ上の変数 | デバイスパス | udev rules のシンボリックリンク名 | 意味 |
+| --- | --- | --- | --- | --- |
+| PS5（USB・本体） | `ps5::Device::PAD_USB` | `/dev/evdev_ds_usb` | `evdev_ds_usb` | USB 接続した DualSense 本体の入力 |
+| PS5（Bluetooth・本体） | `ps5::Device::PAD_BT` | `/dev/evdev_ds_bt` | `evdev_ds_bt` | Bluetooth 接続した DualSense 本体の入力 |
+| PS5（USB・モーションセンサー） | `ps5::Device::MOTION_USB` | `/dev/evdev_ds_motion_usb` | `evdev_ds_motion_usb` | USB 接続した DualSense のモーションセンサー入力 |
+| PS5（Bluetooth・モーションセンサー） | `ps5::Device::MOTION_BT` | `/dev/evdev_ds_motion_bt` | なし（現行 rules に対応するルールなし） | Bluetooth モーションセンサー用としてヘッダに用意されたパス。現行の `99-linux_evdev_gamepad.rules` はこのシンボリックリンクを作成しない |
+| Nintendo Switch Pro Controller（USB） | `procon::Device::PAD_USB` | `/dev/evdev_procon_usb` | `evdev_procon_usb` | USB 接続した Pro Controller の入力 |
+| Nintendo Switch Pro Controller（Bluetooth） | `procon::Device::PAD_BT` | `/dev/evdev_procon_bt` | `evdev_procon_bt` | Bluetooth 接続した Pro Controller の入力 |
+
+シンボリックリンク先は接続ごとの `/dev/input/event*` を示す。規則上の固定名を
+ヘッダの変数経由で利用することで、機器が接続されたときに割り当てられる
+`event*` 番号が変わっても、同じパスで本体またはモーションセンサーにアクセスできる。
+
+`99-linux_evdev_gamepad.rules` をインストール後は，udev の再読込と rules の適用が必要。
+`install.sh` を実行するとインストール処理と併せて再読込・適用を行う。
+
 ## 使い方
 ### サンプルコード
 ```cpp
