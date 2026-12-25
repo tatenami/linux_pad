@@ -1,4 +1,3 @@
-// #include <pad/ps5pad.hpp>
 #include <pad/procon.hpp>
 #include <cstdio>
 #include <vector>
@@ -19,34 +18,34 @@ std::vector<std::string> axis_names = {
   "rightX", "rightY"
 };
 
-void printButtonState(GamePad<procon::ProControllerHandler>& ps5, int id) {
-  bool pushed =   ps5.pushed(id);
-  bool released = ps5.released(id);
-  bool pressed =  ps5.press(id);
+void printButtonState(GamePad<procon::ProControllerHandler>& procon, int id) {
+  bool pushed =   procon.pushed(id);
+  bool released = procon.released(id);
+  bool pressed =  procon.press(id);
 
   printf("Button %d (%s): pressed=%d, pushed=%d, released=%d\n", 
     id, button_names[id].c_str(), pressed, pushed, released);
 }
 
 int main() {
-  GamePad<procon::ProControllerHandler> ps5(procon::Device::PAD_USB);
+  GamePad<procon::ProControllerHandler> procon(procon::Device::PAD_USB);
 
-  if (!ps5.isConnected()) {
+  if (!procon.isConnected()) {
     printf("Pro Controller is not connected.\n");
     return 1;
   }
 
-  while (ps5.isConnected()) {
-    ps5.update();
+  while (procon.isConnected()) {
+    procon.update();
 
     // 全ボタンの状態を表示
-    for (int i = 0; i < ps5.button_count; ++i) {
-      printButtonState(ps5, i);
+    for (int i = 0; i < procon.button_count; ++i) {
+      printButtonState(procon, i);
     }
 
     // 全軸の値を表示
-    for (int i = 0; i < ps5.axis_count; ++i) {
-      float axis_value = ps5.axisValue(i);
+    for (int i = 0; i < procon.axis_count; ++i) {
+      float axis_value = procon.axisValue(i);
       printf("Axis %d (%s): %f\n", i, axis_names[i].c_str(), axis_value);
     }
 
