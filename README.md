@@ -32,6 +32,9 @@ Linux でゲームコントローラの情報を取得する C++ ライブラリ
  - PS5: `pad/ps5.hpp`
  - Pro Controller: `pad/procon.hpp`
 
+各コントローラのボタン・スティック一覧と，各名称に対応する ID は
+[コントローラのボタン・スティック ID 対応表](CONTROLLER_IDS.md) を参照。
+
 ## 使い方
 ### サンプルコード
 ```cpp
@@ -87,7 +90,7 @@ g++ -std=c++20 -o main main.cpp -lgamepad
 `-lgamepad` のリンクオプションにより，共通処理を含む共有ライブラリをリンクする。
 PS5 や Pro Controller 固有の処理は，各コントローラのヘッダから読み込まれる。
 
-Pro Controller を使用する場合は `#include <pad/procon.hpp>` を指定し，
+Nintendo プロコンを使用する場合は `#include <pad/procon.hpp>` を指定し，
 `GamePad<procon::ProControllerHandler>` を使用する。
 
 ## 備考
