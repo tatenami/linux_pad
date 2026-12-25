@@ -1,6 +1,7 @@
 #ifndef EVNET_HANDLER_H
 #define EVNET_HANDLER_H
 
+#include <array>
 #include <cstdint>
 #include <fcntl.h>
 #include <unistd.h>
@@ -10,6 +11,7 @@
 
 #include <unordered_map>
 
+#include "event_code.hpp"
 #include "event_types.hpp"
 #include "event_reader.hpp"
 
@@ -21,15 +23,22 @@ namespace pad {
   constexpr int DEFAUTL_MOTION_AXIS_NUM = 6;
   constexpr int MAX_EVENTS = 32;
 
+  using event_id_t = uint8_t;
+
   // デバイスファイルのCODE->インターフェース用ID の変換テーブルmap
   using code_id_map = std::unordered_map<uint32_t, uint8_t>;
+  using button_gamepad_mapping  = std::array<event_id_t, NUM_BTN_GAMEPAD_CODES>;
+  using button_joystick_mapping = std::array<event_id_t, NUM_BTN_JOYSTICK_CODES>;
+  using abs_mapping = std::array<event_id_t, NUM_ABS_CODES>;
 
   class PadEventHandler {
    protected:
     Event event_;
-    code_id_map id_map_;
-    ButtonEvent button_event_ = { .id = 0, .state = false};
-    AxisEvent axis_event_ = { .id = 0, .value = 0.0f};
+    button_gamepad_mapping  button_gamepad_map_  = {};
+    button_joystick_mapping button_joystick_map_ = {};
+    abs_mapping             abs_map_ = {};
+    ButtonEvent button_event_ = { .id = 0, .state = false };
+    AxisEvent   axis_event_   = { .id = 0, .value = 0.0f  };
     float deadzone_{DEFAULT_DEADZONE};
 
     virtual void handleButtonEvent() = 0;
@@ -55,7 +64,7 @@ namespace pad {
   class MotionEventHandler {
    protected:
     Event event_; 
-    code_id_map id_map_;
+    abs_mapping abs_map_ = {};
     AxisEvent axis_event_;
     float deadzone_{DEFAULT_DEADZONE};
 

@@ -90,9 +90,7 @@ namespace pad {
     // 1. PadEventHandler を継承している
     requires std::derived_from<Handler, PadEventHandler>;
 
-    // 2. 純粋仮想イベントハンドラが実装されている
-    //  - void handleButtonEvent()
-    //  - void handleAxisEvent()
+    // 2. 抽象クラスではない
     requires (!std::is_abstract_v<Handler>);
 
     // 3. static constexpr size_t button_count が定義されている
@@ -106,13 +104,16 @@ namespace pad {
   class BasePad {
    private:
     std::unique_ptr<PadEventHandler> handler_;
-    EventReader   reader_;
+    EventReader reader_;
     ButtonData  buttons_;
     AxisData    axes_;
     bool is_connected_{false};
     std::string devfile_path_;
 
    public:
+    uint8_t button_count{Handler::button_count};
+    uint8_t axis_count{Handler::axis_count};
+
     BasePad(std::string devfile_path):
       buttons_(Handler::button_count),
       axes_(Handler::axis_count)

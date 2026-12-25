@@ -11,6 +11,7 @@ set(PAD_HEADERS
   event_types.hpp
   event_reader.hpp
   event_handler.hpp
+  event_code.hpp
   gamepad.hpp
 )
 

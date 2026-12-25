@@ -29,7 +29,7 @@ namespace pad {
       const uint8_t minus = 8;
       const uint8_t plus = 9;
       const uint8_t home = 10;
-      const uint8_t cpature = 11;
+      const uint8_t capture = 11;
       const uint8_t Ls = 12;
       const uint8_t Rs = 13;
       const uint8_t left = 14;
@@ -62,7 +62,7 @@ namespace pad {
       //  - static constexpr size_t axis_count 
       // が定義されている必要がある
       static constexpr size_t button_count = 18;
-      static constexpr size_t axis_count = 6;
+      static constexpr size_t axis_count = 4;
 
       ProControllerHandler();
     };

@@ -1,6 +1,8 @@
 #include <cstdint>
 #include <cmath>
 
+#include "../event_code.hpp"
+
 namespace pad {
   namespace ps5 {
     namespace {
@@ -18,36 +20,39 @@ namespace pad {
     }
 
     PS5Handler::PS5Handler() {
-      id_map_ = code_id_map {
-        // for Button
-        {BTN_SOUTH,  ButtonID::cross},
-        {BTN_EAST,   ButtonID::circle},
-        {BTN_NORTH,  ButtonID::triangle},
-        {BTN_WEST,   ButtonID::square},
-        {BTN_TL,     ButtonID::L1},
-        {BTN_TR,     ButtonID::R1},
-        {BTN_TL2,    ButtonID::L2},
-        {BTN_TR2,    ButtonID::R2},
-        {BTN_SELECT, ButtonID::create},
-        {BTN_START,  ButtonID::option},
-        {BTN_MODE,   ButtonID::ps},
-        {BTN_THUMBL, ButtonID::L3},
-        {BTN_THUMBR, ButtonID::R3},
-        // for Axis 
-        {ABS_X,  AxisID::leftX},
-        {ABS_Y,  AxisID::leftY},
-        {ABS_RX, AxisID::rightX},
-        {ABS_RY, AxisID::rightY},
-        {ABS_Z,  AxisID::L2depth},
-        {ABS_RZ, AxisID::R2depth},
-        {ABS_HAT0X,  internal_axis_crossX},
-        {ABS_HAT0Y,  internal_axis_crossY},
-      };
+      // input-event-codes.h の BTN_GAMEPAD 系のコードを ButtonID に変換するテーブル
+      button_gamepad_map_[INDEX_FROM_BTN_GAMEPAD(BTN_SOUTH)] = ButtonID::cross;
+      button_gamepad_map_[INDEX_FROM_BTN_GAMEPAD(BTN_EAST)]  = ButtonID::circle;
+      button_gamepad_map_[INDEX_FROM_BTN_GAMEPAD(BTN_NORTH)] = ButtonID::triangle;
+      button_gamepad_map_[INDEX_FROM_BTN_GAMEPAD(BTN_WEST)]  = ButtonID::square;
+      button_gamepad_map_[INDEX_FROM_BTN_GAMEPAD(BTN_TL)]    = ButtonID::L1;
+      button_gamepad_map_[INDEX_FROM_BTN_GAMEPAD(BTN_TR)]    = ButtonID::R1;
+      button_gamepad_map_[INDEX_FROM_BTN_GAMEPAD(BTN_TL2)]   = ButtonID::L2;
+      button_gamepad_map_[INDEX_FROM_BTN_GAMEPAD(BTN_TR2)]   = ButtonID::R2;
+      button_gamepad_map_[INDEX_FROM_BTN_GAMEPAD(BTN_SELECT)] = ButtonID::create;
+      button_gamepad_map_[INDEX_FROM_BTN_GAMEPAD(BTN_START)]  = ButtonID::option;
+      button_gamepad_map_[INDEX_FROM_BTN_GAMEPAD(BTN_MODE)]   = ButtonID::ps;
+      button_gamepad_map_[INDEX_FROM_BTN_GAMEPAD(BTN_THUMBL)] = ButtonID::L3;
+      button_gamepad_map_[INDEX_FROM_BTN_GAMEPAD(BTN_THUMBR)] = ButtonID::R3;
+
+      // input-event-codes.h の BTN_JOYSTICK 系のコードを ButtonID に変換するテーブル
+
+
+      // input-event-codes.h の ABS 系のコードを AxisID に変換するテーブル
+      abs_map_[ABS_X] = AxisID::leftX;
+      abs_map_[ABS_Y] = AxisID::leftY;
+      abs_map_[ABS_Z] = AxisID::L2depth;
+      abs_map_[ABS_RX] = AxisID::rightX;
+      abs_map_[ABS_RY] = AxisID::rightY;
+      abs_map_[ABS_RZ] = AxisID::R2depth;
+      abs_map_[ABS_HAT0X] = internal_axis_crossX;
+      abs_map_[ABS_HAT0Y] = internal_axis_crossY;
 
       this->deadzone_ = default_deadzone;
     }
 
     void PS5Handler::handleCrossXData(int32_t val) {
+      // val > 0 の場合は右，val < 0 の場合は左，val == 0 の場合は押されていない状態
       if (val > 0) {
         this->pre_crossXid_ = ButtonID::right;
         button_event_ = { .id = ButtonID::right, .state = true};
@@ -72,6 +77,7 @@ namespace pad {
     }
 
     void PS5Handler::handleCrossYData(int32_t val) {
+      // val > 0 の場合は下，val < 0 の場合は上，val == 0 の場合は押されていない状態
       if (val > 0) {
         this->pre_crossXid_ = ButtonID::down;
         button_event_ = { .id = ButtonID::down, .state = true};
@@ -97,7 +103,7 @@ namespace pad {
 
     void PS5Handler::handleAxisEvent() {
       int32_t val = event_.value;
-      uint8_t id  = id_map_[event_.code]; 
+      uint8_t id  = abs_map_[event_.code];
 
       switch (id) {
         case (internal_axis_crossX): {
@@ -137,19 +143,21 @@ namespace pad {
     }
 
     void PS5Handler::handleButtonEvent() {
-      button_event_.id = id_map_[event_.code];
+      if (!IS_GAMEPAD_BUTTON(event_.code)) {
+        return;
+      }
+
+      button_event_.id = button_gamepad_map_[INDEX_FROM_BTN_GAMEPAD(event_.code)];
       button_event_.state = (event_.value == 1) ? true : false;
     }
 
     PS5MotionHandler::PS5MotionHandler() {
-      id_map_ = code_id_map {
-        {ABS_X,  MotionAxisID::AccelX},
-        {ABS_Y,  MotionAxisID::AccelY},
-        {ABS_Z,  MotionAxisID::AccelZ},
-        {ABS_RX, MotionAxisID::GyroX},
-        {ABS_RY, MotionAxisID::GyroY},
-        {ABS_RZ, MotionAxisID::GyroZ},
-      };
+      abs_map_[ABS_X] = MotionAxisID::AccelX;
+      abs_map_[ABS_Y] = MotionAxisID::AccelY;
+      abs_map_[ABS_Z] = MotionAxisID::AccelZ;
+      abs_map_[ABS_RX] = MotionAxisID::GyroX;
+      abs_map_[ABS_RY] = MotionAxisID::GyroY;
+      abs_map_[ABS_RZ] = MotionAxisID::GyroZ;
 
       std::printf("[PS5MotionHandler] please run with 'sudo' to read event.\n");
     }
@@ -160,7 +168,7 @@ namespace pad {
       if (event_.type != EventType::Axis)
         return;
 
-      this->axis_event_.id = id_map_[event_.code];
+      this->axis_event_.id = abs_map_[event_.code];
 
       int32_t val = event_.value;
       float fval;
